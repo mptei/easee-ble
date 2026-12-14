@@ -87,6 +87,42 @@ def test_command_payload_ignores_prose_comments():
     assert command_payload(reply) is None
 
 
+def test_set_smart_charging_matches_the_charger():
+    """Firmware 344 accepted this JSON on the COMMAND channel, on and off."""
+    assert commands.Command.SET_SMART_CHARGING == 11
+    assert commands.set_smart_charging(True) == (b'{"Id":11,"Arguments":[{"Id":1,"Value":"true"}]}')
+    assert commands.set_smart_charging(False) == (
+        b'{"Id":11,"Arguments":[{"Id":1,"Value":"false"}]}'
+    )
+    # The same bytes Session.command(11, [(1, True/False)]) writes.
+    assert commands.set_smart_charging(True) == commands.write_request(11, [(1, True)])
+    assert commands.set_smart_charging(False) == commands.write_request(11, [(1, False)])
+
+
+def test_smart_charging_acknowledgement_is_accepted():
+    """Both directions were answered {id: 11, code: 1, res: {nws: 3}}."""
+    from easee_ble.frames import command_accepted, parse_command_response
+
+    reply = parse_command_response(b'{"id":11,"code":1,"res":{"nws":3}}')
+    assert reply["id"] == commands.Command.SET_SMART_CHARGING
+    assert command_accepted(reply)
+    assert commands.network_status(reply["res"]["nws"]) is commands.NetworkStatus.CONNECTED
+
+
+def test_session_set_smart_charging_sends_command_11():
+    from easee_ble import Session
+    from easee_ble.crypto import decrypt
+    from easee_ble.protocol import Channel
+
+    key = bytes(range(32))
+    session = Session(pin="1234", serial="EMX00000")
+    session.session_key = key
+    request = session.set_smart_charging(True)
+    assert request.channel is Channel.COMMAND
+    assert request.command_id == commands.Command.SET_SMART_CHARGING
+    assert decrypt(key, bytes.fromhex(request.data.decode())) == commands.set_smart_charging(True)
+
+
 def test_command_ids_match_the_apps_dispatch_table():
     """Spot-checks of the table recovered from the app; see research/docs/APP-MODEL.md."""
     assert commands.Command.REBOOT == 1

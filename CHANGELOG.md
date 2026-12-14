@@ -2,6 +2,14 @@
 
 Notable changes per release. Versions follow [SemVer](https://semver.org).
 
+## 1.0.1.dev1 - 2026-12-14
+
+Not a release. `1.0.1.dev1` sorts before a real 1.0.1, so it does not take that version, and it is distinct from PyPI 1.0.0 so an install of this branch is not treated as the published package.
+
+### Added
+
+- `Command.SET_SMART_CHARGING` (11) and `set_smart_charging(enabled)`, Easee's SetSmartCharging. Confirmed on firmware 344: the LED strip turns blue when on and white when off. Only the strip changes, and the command works with the charger offline from the cloud.
+
 ## 1.0.0 - 2026-09-12
 
 The API is now stable
