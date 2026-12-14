@@ -412,3 +412,16 @@ def test_led_mode_is_the_apps_enum():
     assert frames.led_mode(29) is frames.LedMode.PAIRING_WITH_RFID
     assert frames.led_mode(99) is None
     assert len(frames.LedMode) == 48
+
+
+def test_led_mode_reports_smart_charging_while_a_car_is_connected():
+    """Firmware 344, car connected: 21/22 are smart on and 23/24 are smart off.
+
+    The names are the app's. This pins the values a charger was seen to use.
+    """
+    assert frames.LedMode.SMART_MODE_NOT_CHARGING == 21
+    assert frames.LedMode.SMART_MODE_CHARGING == 22
+    assert frames.LedMode.NORMAL_MODE_NOT_CHARGING == 23
+    assert frames.LedMode.NORMAL_MODE_CHARGING == 24
+    assert frames.led_mode(21) is frames.LedMode.SMART_MODE_NOT_CHARGING
+    assert frames.led_mode(24) is frames.LedMode.NORMAL_MODE_CHARGING

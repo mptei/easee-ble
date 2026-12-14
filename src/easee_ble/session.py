@@ -218,6 +218,10 @@ class Session:
         """Set the LED strip brightness, 0-100."""
         return self._encrypted(Channel.COMMAND, commands.set_led_brightness(percent))
 
+    def set_smart_charging(self, enabled: bool) -> Request:
+        """Easee's SetSmartCharging: blue LED strip when on, white when off."""
+        return self._encrypted(Channel.COMMAND, commands.set_smart_charging(enabled))
+
     def set_cable_locked(self, locked: bool) -> Request:
         """Lock or unlock the charging cable in the socket."""
         return self._encrypted(Channel.COMMAND, commands.set_cable_locked(locked))

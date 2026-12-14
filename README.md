@@ -98,10 +98,17 @@ await charger.perform(lambda s: s.set_max_circuit_current(25))
 await charger.perform(lambda s: s.set_phase_mode(PhaseMode.LOCKED_3_PHASE))
 await charger.perform(lambda s: s.set_led_brightness(75))               # 0-100
 await charger.perform(lambda s: s.set_cable_locked(True))
+await charger.perform(lambda s: s.set_smart_charging(True))             # blue LED; white when False
 await charger.perform(lambda s: s.pause_charging())
 await charger.perform(lambda s: s.resume_charging(16))
 ```
 
+`set_smart_charging` is Easee's SetSmartCharging (`Command.SET_SMART_CHARGING`,
+id 11). On firmware 344 it only changes the LED strip (blue when on, white
+when off), and it works with the charger offline from the cloud. With a car
+connected, `ledMode` is 21 or 22 when on and 23 or 24 when off
+(`LedMode.SMART_MODE_NOT_CHARGING`, `LedMode.SMART_MODE_CHARGING`,
+`LedMode.NORMAL_MODE_NOT_CHARGING`, `LedMode.NORMAL_MODE_CHARGING`).
 
 `PhaseMode` is `LOCKED_1_PHASE`, `AUTO` or `LOCKED_3_PHASE`.
 

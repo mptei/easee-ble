@@ -11,6 +11,8 @@ class Command(enum.IntEnum):
 
     REBOOT = 1
     SCAN_WIFI = 7
+    # Easee's SetSmartCharging. Firmware 344: the LED strip only (blue on, white off).
+    SET_SMART_CHARGING = 11
     RUN_SELF_TEST = 16
     SET_FALLBACK_CIRCUIT_CURRENT = 21
     SET_DYNAMIC_CIRCUIT_CURRENT = 22
@@ -303,6 +305,16 @@ def set_led_brightness(percent: int) -> bytes:
     if not 0 <= percent <= 100:
         raise ValueError("brightness must be between 0 and 100")
     return _single(Command.SET_LED_BRIGHTNESS, percent)
+
+
+def set_smart_charging(enabled: bool) -> bytes:
+    """Easee's SetSmartCharging: the LED strip turns blue when on and white when off.
+
+    Confirmed on firmware 344. Only the strip changes, and the command works
+    with the charger offline from the cloud. With a car connected, ``ledMode``
+    reads 21 or 22 when on and 23 or 24 when off.
+    """
+    return _single(Command.SET_SMART_CHARGING, bool(enabled))
 
 
 def set_cable_locked(locked: bool) -> bytes:
